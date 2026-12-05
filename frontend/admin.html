@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GCB | GCA Bank — Admin Command Center</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23030407'/%3E%3Cpath d='M16 4L26 8.5V16c0 6.2-4.3 10.6-10 12-5.7-1.4-10-5.8-10-12V8.5L16 4z' fill='%231558C9'/%3E%3Cpath d='M11.5 16.2l3 3 6-6.4' stroke='%23D4FF24' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="min-h-screen pb-16">
+  <!-- Floating Admin Navbar -->
+  <header class="sticky top-4 z-40 px-4 sm:px-6 lg:px-8">
+    <nav class="max-w-7xl mx-auto glass-panel rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-[#1558C9] border border-[#D4FF24]/60 flex items-center justify-center shrink-0 shadow-md shadow-[#1558C9]/40">
+          <svg class="w-5 h-5 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 3.5v5.5c0 5-3.4 8.8-8 10-4.6-1.2-8-5-8-10V6.5L12 3z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.2l2 2 4-4.2"/>
+          </svg>
+        </div>
+        <div class="truncate">
+          <div class="text-base font-bold text-white leading-tight flex items-center gap-2">
+            <span>GCB | GCA Bank</span>
+            <span class="px-2 py-0.5 rounded-md badge-accent text-[10px] uppercase tracking-wider">ADMIN COMMAND</span>
+          </div>
+          <div class="text-xs text-slate-400 font-mono-num tabular-nums truncate">
+            Operator: <span id="admin-account-number" class="text-[#D4FF24] font-semibold">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <a href="dashboard.html" class="btn-gcb-ghost px-3 py-2 text-xs inline-flex items-center gap-1.5">
+          Cổng khách hàng
+        </a>
+        <button id="btn-admin-refresh" type="button" class="btn-gcb-secondary px-3 py-2 text-xs inline-flex items-center gap-1.5">
+          Đồng bộ toàn bộ
+        </button>
+        <button id="btn-admin-logout" type="button" class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-200 text-xs font-semibold transition-colors duration-200">
+          Đăng xuất
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 space-y-6">
+    <!-- Top KPI Row -->
+    <section class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+      <div class="glass-panel-secondary rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-blue-200 uppercase tracking-wider">Tài khoản hoạt động</div>
+        <div id="stat-total-accounts" class="mt-1.5 text-2xl font-bold text-[#D4FF24] font-mono-num tabular-nums">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">TK bị khóa</div>
+        <div id="stat-blocked-accounts" class="mt-1.5 text-2xl font-bold text-rose-400 font-mono-num tabular-nums">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">TK đã xác thực</div>
+        <div id="stat-auth-accounts" class="mt-1.5 text-2xl font-bold text-white font-mono-num tabular-nums">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-4">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Tổng thẻ hiệu lực</div>
+        <div id="stat-total-cards" class="mt-1.5 text-2xl font-bold text-blue-300 font-mono-num tabular-nums">0</div>
+      </div>
+      <div class="glass-panel rounded-2xl p-4 col-span-2 lg:col-span-1">
+        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Tổng giao dịch</div>
+        <div id="stat-total-tx" class="mt-1.5 text-2xl font-bold text-[#D4FF24] font-mono-num tabular-nums">0</div>
+      </div>
+    </section>
+
+    <!-- Primary Navigation Tabs (4 Admin Controllers) -->
+    <div class="glass-panel rounded-2xl p-1.5 grid grid-cols-2 lg:grid-cols-4 gap-1.5" role="tablist">
+      <button type="button" data-admin-tab="accounts" class="admin-nav-tab cursor-pointer py-2.5 px-3 rounded-xl bg-[#1558C9] text-white text-xs sm:text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z"/></svg>
+        Tài khoản (/accounts/ad)
+      </button>
+      <button type="button" data-admin-tab="cards" class="admin-nav-tab cursor-pointer py-2.5 px-3 rounded-xl text-slate-400 hover:text-white text-xs sm:text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 002.25-2.25V6.75A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25v10.5A2.25 2.25 0 004.5 19.5z"/></svg>
+        Thẻ ngân hàng (/cards/ad)
+      </button>
+      <button type="button" data-admin-tab="transactions" class="admin-nav-tab cursor-pointer py-2.5 px-3 rounded-xl text-slate-400 hover:text-white text-xs sm:text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M7.5 21L3 16.5m0 0L7.5 12M3 16.5h13.5m0-13.5L21 7.5m0 0L16.5 12M21 7.5H7.5"/></svg>
+        Giao dịch (/transactions/ad)
+      </button>
+      <button type="button" data-admin-tab="spendings" class="admin-nav-tab cursor-pointer py-2.5 px-3 rounded-xl text-slate-400 hover:text-white text-xs sm:text-sm font-semibold transition-colors duration-200 flex items-center justify-center gap-2">
+        <svg class="w-4 h-4 text-[#D4FF24]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>
+        Chi tiêu TD (/spendings/ad)
+      </button>
+    </div>
+
+    <!-- =========================================================
+         PANEL 1: ACCOUNTS CONTROLLER (/accounts/ad/** - 10 APIs)
+         ========================================================= -->
+    <section id="panel-accounts" class="admin-panel glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="text-lg font-bold text-white">Quản trị Tài khoản (AccountController)</h1>
+          <p class="text-xs text-slate-400">Đầy đủ 10 cổng: Danh sách, Tra cứu STK, Tạo mới, Cập nhật PUT, Khóa, Xác thực, Đổi Role, Reset MK, Thẻ mặc định, Xóa</p>
+        </div>
+        <button id="btn-open-acc-create" type="button" class="btn-gcb-accent px-4 py-2 text-xs">
+          + Tạo tài khoản mới
+        </button>
+      </div>
+
+      <form id="acc-lookup-form" class="flex flex-wrap items-center gap-2.5 pt-1" novalidate>
+        <div class="flex-1 min-w-[210px]">
+          <label for="admin-account-search" class="sr-only">Tìm hoặc tra cứu số tài khoản</label>
+          <input id="admin-account-search" type="search" placeholder="Lọc nhanh hoặc nhập chính xác STK để gọi GET /accounts/ad/{stk}..." class="fintech-input text-xs py-2 font-mono-num tabular-nums" />
+        </div>
+        <button type="submit" class="btn-gcb-secondary px-3.5 py-2 text-xs">
+          Tra cứu API theo STK
+        </button>
+        <button id="btn-acc-reset-list" type="button" class="btn-gcb-ghost px-3.5 py-2 text-xs">
+          Tải tất cả
+        </button>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer ml-1">
+          <input id="chk-show-deleted-acc" type="checkbox" class="accent-[#D4FF24] cursor-pointer" />
+          Hiện TK đã xóa
+        </label>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-[#1558C9]/30 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-3 font-medium">STK &amp; Thẻ mặc định</th>
+              <th class="py-3 px-3 font-medium">Chủ tài khoản</th>
+              <th class="py-3 px-3 font-medium">Liên hệ</th>
+              <th class="py-3 px-3 font-medium">Role &amp; Trạng thái</th>
+              <th class="py-3 pl-3 font-medium text-right">Thao tác quản trị</th>
+            </tr>
+          </thead>
+          <tbody id="admin-accounts-body" class="divide-y divide-[#1558C9]/15">
+            <tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Đang tải danh sách tài khoản...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANEL 2: CARDS CONTROLLER (/cards/ad/** - 8 APIs)
+         ========================================================= -->
+    <section id="panel-cards" class="admin-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Quản trị Thẻ ngân hàng (CardController)</h2>
+          <p class="text-xs text-slate-400">Đầy đủ 8 cổng: Danh sách, Tra cứu số thẻ, Cấp thẻ cho TK, Cập nhật hạn mức/phí PUT, Mở khóa, Nâng hạng, Đổi PIN, Xóa</p>
+        </div>
+        <button id="btn-open-card-create" type="button" class="btn-gcb-accent px-4 py-2 text-xs">
+          + Cấp thẻ mới cho TK
+        </button>
+      </div>
+
+      <form id="card-lookup-form" class="flex flex-wrap items-center gap-2.5 pt-1" novalidate>
+        <div class="flex-1 min-w-[210px]">
+          <label for="admin-card-search" class="sr-only">Tìm hoặc tra cứu số thẻ</label>
+          <input id="admin-card-search" type="search" placeholder="Lọc nhanh hoặc nhập số thẻ để gọi GET /cards/ad/{numberCard}..." class="fintech-input text-xs py-2 font-mono-num tabular-nums" />
+        </div>
+        <button type="submit" class="btn-gcb-secondary px-3.5 py-2 text-xs">
+          Tra cứu API theo Số thẻ
+        </button>
+        <button id="btn-card-reset-list" type="button" class="btn-gcb-ghost px-3.5 py-2 text-xs">
+          Tải tất cả
+        </button>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer ml-1">
+          <input id="chk-show-deleted-card" type="checkbox" class="accent-[#D4FF24] cursor-pointer" />
+          Hiện thẻ đã xóa
+        </label>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-[#1558C9]/30 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-3 font-medium">Số thẻ</th>
+              <th class="py-3 px-3 font-medium">Chủ thẻ &amp; Loại</th>
+              <th class="py-3 px-3 font-medium text-right">Số dư</th>
+              <th class="py-3 px-3 font-medium text-right">Hạn mức &amp; Phí</th>
+              <th class="py-3 px-3 font-medium">Trạng thái</th>
+              <th class="py-3 pl-3 font-medium text-right">Thao tác quản trị</th>
+            </tr>
+          </thead>
+          <tbody id="admin-cards-body" class="divide-y divide-[#1558C9]/15">
+            <tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Đang tải danh sách thẻ...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANEL 3: TRANSACTIONS CONTROLLER (/transactions/ad/** - 3 APIs)
+         ========================================================= -->
+    <section id="panel-transactions" class="admin-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Quản trị Lịch sử Giao dịch (HistoryTransactionController)</h2>
+          <p class="text-xs text-slate-400">Đầy đủ 3 cổng: Toàn bộ lịch sử (`GET /transactions/ad`), Tìm kiếm 10 tiêu chí (`GET /transactions/ad/search`), Ghi nhận mới (`POST /transactions/ad`)</p>
+        </div>
+        <button id="btn-open-tx-create" type="button" class="btn-gcb-accent px-4 py-2 text-xs">
+          + Ghi nhận giao dịch mới
+        </button>
+      </div>
+
+      <!-- 10-Criteria Search Form -->
+      <form id="tx-adv-search-form" class="p-4 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-3" novalidate>
+        <div class="text-xs font-semibold text-[#D4FF24] uppercase tracking-wider">Bộ lọc chuyên sâu (GET /transactions/ad/search)</div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <div>
+            <label for="txf-id" class="block text-[11px] text-slate-400 mb-1">Mã GD (id)</label>
+            <input id="txf-id" type="text" placeholder="UUID giao dịch" class="fintech-input text-xs py-1.5 font-mono-num" />
+          </div>
+          <div>
+            <label for="txf-account" class="block text-[11px] text-slate-400 mb-1">Số tài khoản</label>
+            <input id="txf-account" type="text" placeholder="numberAccount" class="fintech-input text-xs py-1.5 font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-card" class="block text-[11px] text-slate-400 mb-1">Số thẻ</label>
+            <input id="txf-card" type="text" placeholder="numberCard" class="fintech-input text-xs py-1.5 font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-source" class="block text-[11px] text-slate-400 mb-1">Nguồn (source)</label>
+            <input id="txf-source" type="text" placeholder="ATM / số thẻ..." class="fintech-input text-xs py-1.5 font-mono-num" />
+          </div>
+          <div>
+            <label for="txf-target" class="block text-[11px] text-slate-400 mb-1">Đích (target)</label>
+            <input id="txf-target" type="text" placeholder="ATM / STK nhận..." class="fintech-input text-xs py-1.5 font-mono-num" />
+          </div>
+          <div>
+            <label for="txf-min" class="block text-[11px] text-slate-400 mb-1">Số tiền tối thiểu (min)</label>
+            <input id="txf-min" type="number" min="0" step="1000" placeholder="0" class="fintech-input text-xs py-1.5 font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-max" class="block text-[11px] text-slate-400 mb-1">Số tiền tối đa (max)</label>
+            <input id="txf-max" type="number" min="0" step="1000" placeholder="50000000" class="fintech-input text-xs py-1.5 font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-start" class="block text-[11px] text-slate-400 mb-1">Từ thời điểm (start)</label>
+            <input id="txf-start" type="datetime-local" class="fintech-input text-xs py-1.5 tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-end" class="block text-[11px] text-slate-400 mb-1">Đến thời điểm (end)</label>
+            <input id="txf-end" type="datetime-local" class="fintech-input text-xs py-1.5 tabular-nums" />
+          </div>
+          <div>
+            <label for="txf-content" class="block text-[11px] text-slate-400 mb-1">Nội dung (content)</label>
+            <input id="txf-content" type="text" placeholder="Từ khóa nội dung..." class="fintech-input text-xs py-1.5" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button type="submit" class="btn-gcb-accent px-4 py-2 text-xs">
+            Tìm kiếm giao dịch
+          </button>
+          <button id="btn-tx-load-all" type="button" class="btn-gcb-ghost px-4 py-2 text-xs">
+            Xóa bộ lọc &amp; Tải tất cả
+          </button>
+        </div>
+      </form>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-[#1558C9]/30 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-3 font-medium">Mã GD</th>
+              <th class="py-3 px-3 font-medium">Thời gian</th>
+              <th class="py-3 px-3 font-medium">Nguồn &rarr; Đích</th>
+              <th class="py-3 px-3 font-medium">Số thẻ</th>
+              <th class="py-3 px-3 font-medium text-right">Số tiền</th>
+              <th class="py-3 pl-3 font-medium">Nội dung</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tx-body" class="divide-y divide-[#1558C9]/15">
+            <tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Chưa tải dữ liệu giao dịch.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         PANEL 4: SPENDINGS CONTROLLER (/spendings/ad/** - 4 APIs)
+         ========================================================= -->
+    <section id="panel-spendings" class="admin-panel hidden glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-white">Quản trị Chi tiêu Tín dụng (SpendingController)</h2>
+          <p class="text-xs text-slate-400">Đầy đủ 4 cổng: Xem theo số thẻ (`GET /spendings/ad`), Tìm theo ngày &amp; STK (`GET /spendings/ad/search`), Tạo mới (`POST /spendings/ad`), Xóa (`DELETE /spendings/ad/{id}`)</p>
+        </div>
+        <button id="btn-open-spend-create" type="button" class="btn-gcb-accent px-4 py-2 text-xs">
+          + Tạo khoản chi tiêu
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Lookup by Card Number -->
+        <form id="spend-by-card-form" class="p-4 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2.5" novalidate>
+          <div class="text-xs font-semibold text-[#D4FF24]">1. Tra cứu chi tiêu theo thẻ Credit (GET /spendings/ad?numberCard=...)</div>
+          <div class="flex flex-wrap gap-2">
+            <select id="spend-card-select" class="fintech-input text-xs py-2 flex-1 min-w-[180px] font-mono-num tabular-nums cursor-pointer">
+              <option value="">-- Chọn thẻ CREDIT --</option>
+            </select>
+            <input id="spend-card-input" type="text" placeholder="Hoặc nhập numberCard..." class="fintech-input text-xs py-2 flex-1 min-w-[160px] font-mono-num tabular-nums" />
+            <button type="submit" class="btn-gcb-secondary px-4 py-2 text-xs">Tải chi tiêu</button>
+          </div>
+        </form>
+
+        <!-- Search by Instant & Account -->
+        <form id="spend-search-form" class="p-4 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2.5" novalidate>
+          <div class="text-xs font-semibold text-blue-300">2. Tìm theo STK &amp; Thời điểm (GET /spendings/ad/search)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="spend-search-acc" type="text" required placeholder="STK (numberAccount)" class="fintech-input text-xs py-2 font-mono-num tabular-nums" />
+            <input id="spend-search-iso" type="text" required placeholder="ISO Instant (VD: 2026-12-04T10:00:00Z)" class="fintech-input text-xs py-2 font-mono-num tabular-nums" />
+            <button type="submit" class="btn-gcb-ghost px-4 py-2 text-xs">Tìm chính xác</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-[#1558C9]/30 text-xs uppercase tracking-wider text-slate-400">
+              <th class="py-3 pr-3 font-medium">Mã chi tiêu (id)</th>
+              <th class="py-3 px-3 font-medium">Thời gian (ISO / Local)</th>
+              <th class="py-3 px-3 font-medium text-right">Số tiền</th>
+              <th class="py-3 px-3 font-medium">Trạng thái</th>
+              <th class="py-3 pl-3 font-medium text-right">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="admin-spendings-body" class="divide-y divide-[#1558C9]/15">
+            <tr><td colspan="5" class="py-8 text-center text-slate-400 text-sm">Chọn một thẻ CREDIT ở trên để tải danh sách chi tiêu.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       MODALS FOR ALL ADMIN WRITE OPERATIONS
+       ========================================================= -->
+
+  <!-- 1. Modal: Create Account (POST /accounts/ad/register) -->
+  <div id="modal-acc-create" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-lg p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Tạo tài khoản mới (POST /accounts/ad/register)</h3>
+        <button type="button" data-close-modal="modal-acc-create" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form id="form-acc-create" class="space-y-3" novalidate>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-c-acc" class="block text-xs text-slate-300 mb-1">Số tài khoản (6–30 ký tự)</label>
+            <input id="ad-c-acc" type="text" required minlength="6" maxlength="30" placeholder="8800112233" class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="ad-c-pass" class="block text-xs text-slate-300 mb-1">Mật khẩu (&ge; 8 ký tự)</label>
+            <input id="ad-c-pass" type="password" required minlength="8" placeholder="••••••••" class="fintech-input text-xs" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-c-name" class="block text-xs text-slate-300 mb-1">Họ và tên</label>
+            <input id="ad-c-name" type="text" required placeholder="Nguyễn Quản Trị" class="fintech-input text-xs" />
+          </div>
+          <div>
+            <label for="ad-c-role" class="block text-xs text-slate-300 mb-1">Vai trò (ROLES)</label>
+            <select id="ad-c-role" class="fintech-input text-xs cursor-pointer">
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-c-dob" class="block text-xs text-slate-300 mb-1">Ngày sinh (@Past)</label>
+            <input id="ad-c-dob" type="date" required class="fintech-input text-xs tabular-nums" />
+          </div>
+          <div>
+            <label for="ad-c-gender" class="block text-xs text-slate-300 mb-1">Giới tính</label>
+            <select id="ad-c-gender" class="fintech-input text-xs cursor-pointer">
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-c-email" class="block text-xs text-slate-300 mb-1">Email</label>
+            <input id="ad-c-email" type="email" required placeholder="user@gcabank.org" class="fintech-input text-xs" />
+          </div>
+          <div>
+            <label for="ad-c-phone" class="block text-xs text-slate-300 mb-1">Số điện thoại (10 số)</label>
+            <input id="ad-c-phone" type="tel" required maxlength="10" placeholder="0912345678" class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+        </div>
+        <div class="flex items-center gap-6 pt-1 text-xs text-slate-300">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="ad-c-auth" type="checkbox" checked class="accent-[#D4FF24]" /> Đã xác thực (authenticated)
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="ad-c-blocked" type="checkbox" class="accent-rose-500" /> Khóa ngay (blocked)
+          </label>
+        </div>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-sm mt-2">Tạo tài khoản</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Modal: Edit Account (PUT /accounts/ad/{numberAccount}) -->
+  <div id="modal-acc-edit" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-lg p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Cập nhật tài khoản (<span id="ad-e-acc-label" class="text-[#D4FF24] font-mono-num"></span>)</h3>
+        <button type="button" data-close-modal="modal-acc-edit" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form id="form-acc-edit" class="space-y-3" novalidate>
+        <input id="ad-e-acc" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-e-name" class="block text-xs text-slate-300 mb-1">Họ và tên</label>
+            <input id="ad-e-name" type="text" required class="fintech-input text-xs" />
+          </div>
+          <div>
+            <label for="ad-e-role" class="block text-xs text-slate-300 mb-1">Vai trò (ROLES)</label>
+            <select id="ad-e-role" class="fintech-input text-xs cursor-pointer">
+              <option value="USER">USER</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-e-dob" class="block text-xs text-slate-300 mb-1">Ngày sinh</label>
+            <input id="ad-e-dob" type="date" required class="fintech-input text-xs tabular-nums" />
+          </div>
+          <div>
+            <label for="ad-e-gender" class="block text-xs text-slate-300 mb-1">Giới tính</label>
+            <select id="ad-e-gender" class="fintech-input text-xs cursor-pointer">
+              <option value="MALE">MALE</option>
+              <option value="FEMALE">FEMALE</option>
+              <option value="OTHER">OTHER</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-e-email" class="block text-xs text-slate-300 mb-1">Email</label>
+            <input id="ad-e-email" type="email" required class="fintech-input text-xs" />
+          </div>
+          <div>
+            <label for="ad-e-phone" class="block text-xs text-slate-300 mb-1">Số điện thoại (10 số)</label>
+            <input id="ad-e-phone" type="tel" required maxlength="10" class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+        </div>
+        <div class="flex items-center gap-6 pt-1 text-xs text-slate-300">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="ad-e-auth" type="checkbox" class="accent-[#D4FF24]" /> Đã xác thực
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="ad-e-blocked" type="checkbox" class="accent-rose-500" /> Khóa tài khoản
+          </label>
+        </div>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-sm mt-2">Lưu cập nhật (PUT)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Modal: Account Security & Default Card (Reset Password / Change Role / Set Default Card) -->
+  <div id="modal-acc-ops" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Tác vụ chuyên biệt TK: <span id="ad-ops-acc-label" class="text-[#D4FF24] font-mono-num"></span></h3>
+        <button type="button" data-close-modal="modal-acc-ops" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <input id="ad-ops-acc" type="hidden" />
+
+      <form id="form-acc-reset-pass" class="p-3.5 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2" novalidate>
+        <div class="text-xs font-semibold text-[#D4FF24]">Đặt lại mật khẩu (PATCH /reset-password)</div>
+        <div class="flex gap-2">
+          <input id="ad-ops-newpass" type="password" required minlength="8" placeholder="Mật khẩu mới (&ge; 8 ký tự)" class="fintech-input text-xs py-2 flex-1" />
+          <button type="submit" class="btn-gcb-accent px-3.5 py-2 text-xs shrink-0">Reset MK</button>
+        </div>
+      </form>
+
+      <form id="form-acc-role" class="p-3.5 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2" novalidate>
+        <div class="text-xs font-semibold text-blue-300">Phân quyền tài khoản (PATCH /role)</div>
+        <div class="flex gap-2">
+          <select id="ad-ops-role" class="fintech-input text-xs py-2 flex-1 cursor-pointer">
+            <option value="USER">ROLE_USER</option>
+            <option value="ADMIN">ROLE_ADMIN</option>
+          </select>
+          <button type="submit" class="btn-gcb-secondary px-3.5 py-2 text-xs shrink-0">Lưu Role</button>
+        </div>
+      </form>
+
+      <form id="form-acc-defcard" class="p-3.5 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2" novalidate>
+        <div class="text-xs font-semibold text-slate-200">Gán thẻ mặc định (PATCH /default-card)</div>
+        <div class="flex gap-2">
+          <input id="ad-ops-defcard" type="text" required placeholder="Nhập numberCard của TK này" class="fintech-input text-xs py-2 flex-1 font-mono-num tabular-nums" />
+          <button type="submit" class="btn-gcb-ghost px-3.5 py-2 text-xs shrink-0">Gán thẻ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. Modal: Admin Create Card for Account (POST /cards/ad/{numberAccount}) -->
+  <div id="modal-card-create" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Cấp thẻ cho tài khoản (POST /cards/ad/{stk})</h3>
+        <button type="button" data-close-modal="modal-card-create" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form id="form-card-create-ad" class="space-y-3" novalidate>
+        <div>
+          <label for="ad-cc-account" class="block text-xs text-slate-300 mb-1">Số tài khoản thụ hưởng</label>
+          <input id="ad-cc-account" type="text" required placeholder="Nhập numberAccount" class="fintech-input text-xs font-mono-num tabular-nums" />
+        </div>
+        <div>
+          <label for="ad-cc-type" class="block text-xs text-slate-300 mb-1">Loại thẻ</label>
+          <select id="ad-cc-type" class="fintech-input text-xs cursor-pointer">
+            <option value="DEBIT">DEBIT</option>
+            <option value="CREDIT">CREDIT</option>
+          </select>
+        </div>
+        <div>
+          <label for="ad-cc-number" class="block text-xs text-slate-300 mb-1">Số thẻ (12–19 chữ số)</label>
+          <div class="flex gap-2">
+            <input id="ad-cc-number" type="text" required maxlength="19" placeholder="970415..." class="fintech-input text-xs font-mono-num tabular-nums flex-1" />
+            <button id="btn-ad-gen-card" type="button" class="btn-gcb-ghost px-3 text-xs shrink-0">Ngẫu nhiên</button>
+          </div>
+        </div>
+        <div>
+          <label for="ad-cc-pin" class="block text-xs text-slate-300 mb-1">Mã PIN khởi tạo (6 chữ số)</label>
+          <input id="ad-cc-pin" type="password" required maxlength="6" placeholder="123456" class="fintech-input text-xs font-mono-num tabular-nums" />
+        </div>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-sm">Phát hành thẻ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 5. Modal: Edit Card Parameters & PIN (PUT /cards/ad & PATCH /cards/ad/{numberCard}/pin) -->
+  <div id="modal-card-edit" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-lg p-6 space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Cấu hình thẻ: <span id="ad-ce-label" class="text-[#D4FF24] font-mono-num"></span></h3>
+        <button type="button" data-close-modal="modal-card-edit" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+
+      <form id="form-card-edit-ad" class="space-y-3" novalidate>
+        <input id="ad-ce-number" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ad-ce-grade" class="block text-xs text-slate-300 mb-1">Hạng thẻ (GRADECARD)</label>
+            <select id="ad-ce-grade" class="fintech-input text-xs cursor-pointer">
+              <option value="BASIC">BASIC</option>
+              <option value="SILVER">SILVER</option>
+              <option value="GOLD">GOLD</option>
+              <option value="DIAMOND">DIAMOND</option>
+            </select>
+          </div>
+          <div>
+            <label for="ad-ce-eff" class="block text-xs text-slate-300 mb-1">Thời hạn hiệu lực (năm)</label>
+            <input id="ad-ce-eff" type="number" min="1" required class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="ad-ce-min" class="block text-xs text-slate-300 mb-1">Hạn mức tối thiểu</label>
+            <input id="ad-ce-min" type="number" min="0" step="1000" required class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="ad-ce-max" class="block text-xs text-slate-300 mb-1">Hạn mức tối đa</label>
+            <input id="ad-ce-max" type="number" min="1000" step="1000" required class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+          <div>
+            <label for="ad-ce-fee" class="block text-xs text-slate-300 mb-1">Phí giao dịch</label>
+            <input id="ad-ce-fee" type="number" min="0" step="500" required class="fintech-input text-xs font-mono-num tabular-nums" />
+          </div>
+        </div>
+        <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+          <input id="ad-ce-blocked" type="checkbox" class="accent-rose-500" /> Đang khóa thẻ (blocked)
+        </label>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-xs">Lưu cấu hình thẻ (PUT /cards/ad)</button>
+      </form>
+
+      <form id="form-card-pin-ad" class="p-3.5 rounded-2xl bg-[#030407] border border-[#1558C9]/40 space-y-2" novalidate>
+        <div class="text-xs font-semibold text-blue-300">Đặt lại mã PIN thẻ (PATCH /cards/ad/{numberCard}/pin)</div>
+        <div class="flex gap-2">
+          <input id="ad-ce-pin" type="password" required maxlength="6" placeholder="Mã PIN 6 chữ số mới" class="fintech-input text-xs py-2 flex-1 font-mono-num tabular-nums" />
+          <button type="submit" class="btn-gcb-secondary px-4 py-2 text-xs shrink-0">Đổi PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 6. Modal: Create Transaction Record (POST /transactions/ad) -->
+  <div id="modal-tx-create" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Ghi nhận giao dịch (POST /transactions/ad)</h3>
+        <button type="button" data-close-modal="modal-tx-create" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form id="form-tx-create-ad" class="space-y-3" novalidate>
+        <div>
+          <label for="ad-tx-acc" class="block text-xs text-slate-300 mb-1">Tài khoản liên kết</label>
+          <select id="ad-tx-acc" required class="fintech-input text-xs cursor-pointer font-mono-num"></select>
+        </div>
+        <div>
+          <label for="ad-tx-card" class="block text-xs text-slate-300 mb-1">Thẻ liên kết</label>
+          <select id="ad-tx-card" required class="fintech-input text-xs cursor-pointer font-mono-num"></select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="ad-tx-source" class="block text-xs text-slate-300 mb-1">Nguồn (source)</label>
+            <input id="ad-tx-source" type="text" required placeholder="ATM / STK" class="fintech-input text-xs font-mono-num" />
+          </div>
+          <div>
+            <label for="ad-tx-target" class="block text-xs text-slate-300 mb-1">Đích (target)</label>
+            <input id="ad-tx-target" type="text" required placeholder="ATM / STK" class="fintech-input text-xs font-mono-num" />
+          </div>
+        </div>
+        <div>
+          <label for="ad-tx-amount" class="block text-xs text-slate-300 mb-1">Số tiền (VND)</label>
+          <input id="ad-tx-amount" type="number" min="1000" step="1000" required placeholder="100000" class="fintech-input text-xs font-mono-num tabular-nums" />
+        </div>
+        <div>
+          <label for="ad-tx-content" class="block text-xs text-slate-300 mb-1">Nội dung</label>
+          <input id="ad-tx-content" type="text" maxlength="100" placeholder="Bút toán điều chỉnh GCB" class="fintech-input text-xs" />
+        </div>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-sm">Lưu bản ghi giao dịch</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 7. Modal: Create Credit Spending Record (POST /spendings/ad) -->
+  <div id="modal-spend-create" data-modal-backdrop class="hidden fixed inset-0 z-50 bg-[#030407]/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-panel rounded-3xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-white">Tạo khoản chi tiêu TD (POST /spendings/ad)</h3>
+        <button type="button" data-close-modal="modal-spend-create" class="cursor-pointer text-slate-400 hover:text-white p-1">✕</button>
+      </div>
+      <form id="form-spend-create-ad" class="space-y-3" novalidate>
+        <div>
+          <label for="ad-sp-card" class="block text-xs text-slate-300 mb-1">Thẻ Tín dụng (CREDIT)</label>
+          <select id="ad-sp-card" required class="fintech-input text-xs cursor-pointer font-mono-num"></select>
+        </div>
+        <div>
+          <label for="ad-sp-amount" class="block text-xs text-slate-300 mb-1">Số tiền chi tiêu (VND)</label>
+          <input id="ad-sp-amount" type="number" min="1000" step="1000" required placeholder="250000" class="fintech-input text-xs font-mono-num tabular-nums" />
+        </div>
+        <div>
+          <label for="ad-sp-date" class="block text-xs text-slate-300 mb-1">Thời điểm (tùy chọn, bỏ trống = hiện tại)</label>
+          <input id="ad-sp-date" type="datetime-local" class="fintech-input text-xs tabular-nums" />
+        </div>
+        <button type="submit" class="btn-gcb-accent w-full py-2.5 text-sm">Tạo bản ghi chi tiêu</button>
+      </form>
+    </div>
+  </div>
+
+  <script defer src="js/api.js"></script>
+  <script defer src="js/admin.js"></script>
+</body>
+</html>

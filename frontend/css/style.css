@@ -1,0 +1,261 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+
+/* GCB — GCA Bank (Global Counteraction Authority)
+ * Strict 60-30-10 Palette:
+ *   60% Dominant:  #030407 (Obsidian Canvas & Deep Surfaces)
+ *   30% Secondary: #1558C9 (Authority Cobalt Panels, Cards, Active Tabs & Borders)
+ *   10% Accent:    #D4FF24 (Volt Lime Primary CTAs & Key Highlights, paired with #030407 bold text)
+ */
+:root {
+  --gcb-dominant: #030407;
+  --gcb-surface: rgba(8, 13, 24, 0.84);
+  --gcb-surface-deep: #060911;
+  --gcb-secondary: #1558C9;
+  --gcb-secondary-soft: rgba(21, 88, 201, 0.18);
+  --gcb-secondary-border: rgba(21, 88, 201, 0.42);
+  --gcb-accent: #D4FF24;
+  --gcb-accent-hover: #c3f00d;
+  --gcb-text: #f8fafc;
+  --gcb-muted: #94a3b8;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  font-family: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--gcb-dominant);
+  color: var(--gcb-text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 60% #030407 canvas with subtle 30% #1558C9 & 10% #D4FF24 ambient light */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 14% 12%, rgba(21, 88, 201, 0.24), transparent 42%),
+    radial-gradient(circle at 86% 10%, rgba(212, 255, 36, 0.08), transparent 32%),
+    radial-gradient(circle at 50% 96%, rgba(21, 88, 201, 0.16), transparent 48%);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+.font-mono-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* Glassmorphism Panels (60% dark base + 30% #1558C9 border/glow) */
+.glass-panel {
+  background: var(--gcb-surface);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(21, 88, 201, 0.28);
+  box-shadow: 0 22px 48px -22px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.glass-panel-secondary {
+  background: linear-gradient(145deg, rgba(21, 88, 201, 0.22) 0%, rgba(8, 13, 24, 0.9) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(21, 88, 201, 0.5);
+  box-shadow: 0 20px 44px -20px rgba(21, 88, 201, 0.35);
+}
+
+/* 10% Accent Primary CTA Button (#D4FF24 bg + #030407 bold text) */
+.btn-gcb-accent {
+  background-color: var(--gcb-accent);
+  color: var(--gcb-dominant);
+  font-weight: 700;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, box-shadow 180ms ease, opacity 180ms ease;
+  box-shadow: 0 10px 26px -8px rgba(212, 255, 36, 0.35);
+}
+
+.btn-gcb-accent:hover:not(:disabled) {
+  background-color: var(--gcb-accent-hover);
+  box-shadow: 0 12px 30px -6px rgba(212, 255, 36, 0.5);
+}
+
+.btn-gcb-accent:focus-visible {
+  outline: 2px solid var(--gcb-accent);
+  outline-offset: 2px;
+}
+
+.btn-gcb-accent:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* 30% Secondary Button (#1558C9) */
+.btn-gcb-secondary {
+  background-color: var(--gcb-secondary);
+  color: #ffffff;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 10px 24px -10px rgba(21, 88, 201, 0.55);
+}
+
+.btn-gcb-secondary:hover:not(:disabled) {
+  background-color: #1964e0;
+  border-color: rgba(212, 255, 36, 0.45);
+}
+
+.btn-gcb-ghost {
+  background-color: rgba(21, 88, 201, 0.14);
+  color: #dbeafe;
+  font-weight: 600;
+  border: 1px solid rgba(21, 88, 201, 0.4);
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.btn-gcb-ghost:hover:not(:disabled) {
+  background-color: rgba(21, 88, 201, 0.28);
+  border-color: #1558C9;
+  color: #ffffff;
+}
+
+/* Visual GCB Bank Cards (30% Secondary #1558C9 prominence) */
+.bank-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid rgba(21, 88, 201, 0.55);
+  box-shadow: 0 22px 44px -18px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+
+.bank-card::after {
+  content: "";
+  position: absolute;
+  inset: -45% -20% auto auto;
+  width: 240px;
+  height: 240px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(212, 255, 36, 0.16), transparent 68%);
+  pointer-events: none;
+}
+
+.bank-card-debit {
+  background: linear-gradient(135deg, #1558C9 0%, #0d3b8c 58%, #050b18 100%);
+}
+
+.bank-card-credit {
+  background: linear-gradient(135deg, #060b16 0%, #1558C9 62%, #0a2458 100%);
+}
+
+.bank-card-blocked {
+  opacity: 0.78;
+  border-color: rgba(239, 68, 68, 0.55);
+}
+
+.bank-card-selected {
+  border-color: var(--gcb-accent);
+  box-shadow: 0 0 0 2px rgba(212, 255, 36, 0.55), 0 24px 48px -16px rgba(21, 88, 201, 0.55);
+}
+
+/* Form Inputs on #030407 Dominant Surface */
+.fintech-input {
+  width: 100%;
+  background: #060a13;
+  border: 1px solid rgba(21, 88, 201, 0.36);
+  color: var(--gcb-text);
+  border-radius: 0.75rem;
+  padding: 0.65rem 0.9rem;
+  font-size: 0.9375rem;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.fintech-input::placeholder {
+  color: #64748b;
+}
+
+.fintech-input:focus {
+  outline: none;
+  border-color: var(--gcb-accent);
+  box-shadow: 0 0 0 3px rgba(21, 88, 201, 0.35);
+  background: #030407;
+}
+
+/* Badges */
+.badge-accent {
+  background-color: var(--gcb-accent);
+  color: var(--gcb-dominant);
+  font-weight: 700;
+}
+
+.badge-secondary {
+  background-color: rgba(21, 88, 201, 0.25);
+  border: 1px solid rgba(21, 88, 201, 0.55);
+  color: #dbeafe;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #030407;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(21, 88, 201, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #1558C9;
+}
+
+/* Toast notifications */
+#toast-container {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.25rem;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  max-width: min(25rem, calc(100vw - 2rem));
+}
+
+.toast-item {
+  animation: toastIn 200ms ease forwards;
+}
+
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
